@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "guihide",
+	"version": "${version}",
+	"name": "GUI Hide",
+	"description": "Hide HUD elements (hotbar, hearts, chat, boss bar, ...) with a key press — while your hands stay visible. Perfect for clean screenshots and cinematic videos.",
+	"authors": [
+		"Althelm"
+	],
+	"contact": {
+		"sources": "https://github.com/Althelm/minecraft-gui-hide-mod"
+	},
+	"license": "MIT",
+	"icon": "assets/guihide/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.althelm.guihide.GuiHideClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

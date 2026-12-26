@@ -1,0 +1,40 @@
+# Build both Minecraft version jars and publish them as a GitHub Release
+# whenever a version tag (e.g. v1.0.0) is pushed.
+
+name: release
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build --stacktrace 2>&1 | tee gradle-build.log
+      - name: prepare release assets
+        run: |
+          mkdir -p dist
+          cp versions/26.3/build/libs/guihide-1.0.0.jar dist/guihide-1.0.0+26.3.jar
+          cp versions/26.4.1/build/libs/guihide-1.0.0.jar dist/guihide-1.0.0+26.4.1.jar
+          cd dist && sha256sum *.jar > SHA256SUMS.txt
+      - name: create github release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}"
+          dist/*.jar dist/SHA256SUMS.txt
+          --title "GUI Hide ${GITHUB_REF_NAME}"
+          --notes-file RELEASE_NOTES.md

@@ -1,0 +1,12 @@
+plugins {
+	id 'base'
+}
+
+// GUI Hide is built separately for each supported Minecraft version:
+//   versions/26.3    -> Minecraft 26.3    (Fabric API 0.170.0+26.3)
+//   versions/26.4.1  -> Minecraft 26.4.1  (Fabric API 0.170.0+26.4.1)
+//
+// `./gradlew build` builds all versions; `./gradlew :26.3:build` builds one.
+tasks.named('build') {
+	dependsOn(':26.3:build', ':26.4.1:build')
+}
