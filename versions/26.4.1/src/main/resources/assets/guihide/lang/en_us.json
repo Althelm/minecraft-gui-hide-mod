@@ -33,5 +33,8 @@
 	"guihide.element.demo_timer": "Demo timer",
 	"guihide.element.spectator_menu": "Spectator menu",
 	"guihide.element.spectator_tooltip": "Spectator tooltip",
-	"guihide.element.misc_overlays": "Overlays (vignette, spyglass...)"
+	"guihide.element.misc_overlays": "Overlays (vignette, spyglass...)",
+	"key.guihide.camera_lock": "Lock / unlock camera",
+	"message.guihide.camera_locked": "GUI Hide: camera locked (press the lock key again to unlock)",
+	"message.guihide.camera_unlocked": "GUI Hide: camera unlocked"
 }

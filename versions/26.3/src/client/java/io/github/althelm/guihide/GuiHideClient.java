@@ -30,8 +30,8 @@ import io.github.althelm.guihide.screen.GuiHideScreen;
  * game renderer, completely separately from the HUD ({@code Gui}/{@code Hud}).
  * This mod uses Fabric's {@link HudElementRegistry#replaceElement} to wrap each
  * supported vanilla HUD element and simply skip drawing it while hidden mode is
- * on. The hand is never touched, so it always stays on screen. No mixins are
- * needed.</p>
+ * on. The hand is never touched, so it always stays on screen. (Camera lock
+ * is the one exception: a small mixin in MouseHandler, see the mixin package.)</p>
  */
 public final class GuiHideClient implements ClientModInitializer {
 	public static final String MOD_ID = "guihide";
@@ -41,9 +41,17 @@ public final class GuiHideClient implements ClientModInitializer {
 
 	private static KeyMapping toggleKey;
 	private static KeyMapping settingsKey;
+	private static KeyMapping cameraKey;
+
+	/** Camera lock state (runtime only, deliberately not persisted). */
+	private static boolean cameraLocked;
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	public static boolean isCameraLocked() {
+		return cameraLocked;
 	}
 
 	@Override
@@ -52,12 +60,16 @@ public final class GuiHideClient implements ClientModInitializer {
 		registerHudElements();
 
 		// Default keys (rebindable in Options -> Controls -> GUI Hide):
-		//   H - toggle hidden mode, O - open the settings screen.
+		//   H - toggle hidden mode, O - open the settings screen,
+		//   C - lock/unlock the camera rotation against mouse movement.
 		toggleKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.guihide.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY),
 			KeyMappingContext.IN_GAME);
 		settingsKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.guihide.settings", InputConstants.Type.KEYBOARD, InputConstants.KEY_O, CATEGORY),
+			KeyMappingContext.IN_GAME);
+		cameraKey = KeyMappingHelper.registerKeyMapping(
+			new KeyMapping("key.guihide.camera_lock", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY),
 			KeyMappingContext.IN_GAME);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -67,6 +79,14 @@ public final class GuiHideClient implements ClientModInitializer {
 				if (client.player != null) {
 					client.player.sendSystemMessage(Component.translatable(
 						config.hidden ? "message.guihide.hidden" : "message.guihide.shown"));
+				}
+			}
+
+			while (cameraKey.consumeClick()) {
+				cameraLocked = !cameraLocked;
+				if (client.player != null) {
+					client.player.sendSystemMessage(Component.translatable(
+						cameraLocked ? "message.guihide.camera_locked" : "message.guihide.camera_unlocked"));
 				}
 			}
 
