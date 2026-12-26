@@ -33,5 +33,8 @@
 	"guihide.element.demo_timer": "Temporizador de demo",
 	"guihide.element.spectator_menu": "Menú de espectador",
 	"guihide.element.spectator_tooltip": "Texto de espectador",
-	"guihide.element.misc_overlays": "Superposiciones (viñeta, catalejo...)"
+	"guihide.element.misc_overlays": "Superposiciones (viñeta, catalejo...)",
+	"key.guihide.camera_lock": "Bloquear/desbloquear cámara",
+	"message.guihide.camera_locked": "GUI Hide: cámara bloqueada (pulsa la tecla de nuevo para desbloquear)",
+	"message.guihide.camera_unlocked": "GUI Hide: cámara desbloqueada"
 }

@@ -33,5 +33,8 @@
 	"guihide.element.demo_timer": "デモタイマー",
 	"guihide.element.spectator_menu": "スペクテイターメニュー",
 	"guihide.element.spectator_tooltip": "スペクテイターツールチップ",
-	"guihide.element.misc_overlays": "オーバーレイ（ビネット、望遠鏡...）"
+	"guihide.element.misc_overlays": "オーバーレイ（ビネット、望遠鏡...）",
+	"key.guihide.camera_lock": "カメラを固定/解除",
+	"message.guihide.camera_locked": "GUI Hide: カメラを固定しました（もう一度押すと解除されます）",
+	"message.guihide.camera_unlocked": "GUI Hide: カメラの固定を解除しました"
 }

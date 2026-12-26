@@ -33,5 +33,8 @@
 	"guihide.element.demo_timer": "Demo-Timer",
 	"guihide.element.spectator_menu": "Zuschauermenü",
 	"guihide.element.spectator_tooltip": "Zuschauer-Hinweis",
-	"guihide.element.misc_overlays": "Overlays (Vignette, Fernglas...)"
+	"guihide.element.misc_overlays": "Overlays (Vignette, Fernglas...)",
+	"key.guihide.camera_lock": "Kamera sperren/entsperren",
+	"message.guihide.camera_locked": "GUI Hide: Kamera gesperrt (Taste erneut drücken zum Entsperren)",
+	"message.guihide.camera_unlocked": "GUI Hide: Kamera entsperrt"
 }

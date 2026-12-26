@@ -18,6 +18,12 @@
 			"io.github.althelm.guihide.GuiHideClient"
 		]
 	},
+	"mixins": [
+		{
+			"config": "guihide.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",

@@ -33,5 +33,8 @@
 	"guihide.element.demo_timer": "Timer demo",
 	"guihide.element.spectator_menu": "Menu spettatore",
 	"guihide.element.spectator_tooltip": "Suggerimento spettatore",
-	"guihide.element.misc_overlays": "Sovrapposizioni (vignettatura, cannocchiale...)"
+	"guihide.element.misc_overlays": "Sovrapposizioni (vignettatura, cannocchiale...)",
+	"key.guihide.camera_lock": "Blocca/sblocca camera",
+	"message.guihide.camera_locked": "GUI Hide: camera bloccata (premi di nuovo il tasto per sbloccare)",
+	"message.guihide.camera_unlocked": "GUI Hide: camera sbloccata"
 }

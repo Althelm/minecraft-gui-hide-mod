@@ -33,5 +33,8 @@
 	"guihide.element.demo_timer": "Minuteur de démo",
 	"guihide.element.spectator_menu": "Menu spectateur",
 	"guihide.element.spectator_tooltip": "Info-bulle de spectateur",
-	"guihide.element.misc_overlays": "Superpositions (vignettage, longue-vue...)"
+	"guihide.element.misc_overlays": "Superpositions (vignettage, longue-vue...)",
+	"key.guihide.camera_lock": "Verrouiller/déverrouiller la caméra",
+	"message.guihide.camera_locked": "GUI Hide : caméra verrouillée (appuyez à nouveau pour déverrouiller)",
+	"message.guihide.camera_unlocked": "GUI Hide : caméra déverrouillée"
 }
