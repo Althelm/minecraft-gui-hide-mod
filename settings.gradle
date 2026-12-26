@@ -9,5 +9,7 @@ pluginManagement {
 	}
 }
 
-// Should match your modid
 rootProject.name = 'guihide'
+
+// One subproject per supported Minecraft version; see versions/<version>/.
+include '26.3', '26.4.1'
