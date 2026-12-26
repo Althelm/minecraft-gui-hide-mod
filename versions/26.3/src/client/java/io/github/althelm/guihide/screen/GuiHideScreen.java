@@ -20,10 +20,11 @@ import io.github.althelm.guihide.config.HudElementSetting;
  * even when everything else is hidden. The first-person hand is not
  * affected by any of these settings.
  *
- * <p>On wide enough windows a preview pane sits on the right: a schematic
- * mini screen showing every HUD element in its real position, with marked
- * elements dimmed. The element under the mouse (or last clicked) is
- * outlined and described below the picture, so it is obvious which toggle
+ * <p>On wide enough windows a preview pane sits on the right: a magnified
+ * schematic of the element under the mouse (or last clicked), anchored
+ * near its real screen position on a mini-screen backdrop. Marked
+ * elements are dimmed, and below the picture the element's name, current
+ * mark and a short description are shown, so it is obvious which toggle
  * hides what. Button labels that would overflow are trimmed with an
  * ellipsis; the full name is always shown in the preview pane.</p>
  */
@@ -202,21 +203,26 @@ public class GuiHideScreen extends Screen {
 		drawBorder(graphics, x, y, w, h, 0xFF8A8A8A);
 
 		int textW = w - 16;
-		int cursorY = y + 7;
-		drawCenteredIn(graphics, Component.translatable("guihide.screen.preview"), x, w, cursorY, 0xFFFFFFFF);
-		cursorY += 13;
+		drawCenteredIn(graphics, Component.translatable("guihide.screen.preview"), x, w, y + 7, 0xFFFFFFFF);
 
-		// Schematic mini screen with every HUD element in its real position.
+		String description = Component.translatable(this.selected.translationKey() + ".desc").getString();
+		List<String> descLines = wrap(description, textW);
+		if (descLines.size() > 6) {
+			descLines = new ArrayList<>(descLines.subList(0, 6));
+		}
+
+		// Stage box, then name / state / description below it. The whole
+		// block is vertically centered in the pane instead of hugging the top.
 		int boxW = textW;
-		int boxH = Math.max(40, boxW * 9 / 16);
-		int boxX = x + 8;
-		int boxY = cursorY;
-		drawBackdrop(graphics, boxX, boxY, boxW, boxH);
-		drawAllElements(graphics, boxX, boxY, boxW, boxH);
-		drawBorder(graphics, boxX, boxY, boxW, boxH, 0xFF000000);
-		cursorY = boxY + boxH + 8;
+		int boxH = Math.max(84, Math.min(boxW * 3 / 4, h - 150));
+		int blockH = boxH + 8 + 10 + 2 + 12 + 4 + descLines.size() * 10;
+		int availTop = y + 20;
+		int availBottom = y + h - 16;
+		int cursorY = availTop + Math.max(0, (availBottom - availTop - blockH) / 2);
 
-		// Selected element: name, current mark, short description.
+		drawSelectedElement(graphics, this.selected, x + 8, cursorY, boxW, boxH);
+		cursorY += boxH + 8;
+
 		String name = fit(Component.translatable(this.selected.translationKey()).getString(), textW);
 		graphics.text(this.font, Component.literal(name),
 			x + w / 2 - this.font.width(name) / 2, cursorY, 0xFFFFFFFF, true);
@@ -229,8 +235,7 @@ public class GuiHideScreen extends Screen {
 			markedHidden ? 0xFFFF6666 : 0xFF66FF66, true);
 		cursorY += 12;
 
-		String description = Component.translatable(this.selected.translationKey() + ".desc").getString();
-		for (String line : wrap(description, textW)) {
+		for (String line : descLines) {
 			if (cursorY + 9 > y + h - 14) {
 				break;
 			}
@@ -243,43 +248,97 @@ public class GuiHideScreen extends Screen {
 			x + w / 2 - this.font.width(hint) / 2, y + h - 12, 0xFF707070, true);
 	}
 
-	private void drawBackdrop(GuiGraphicsExtractor graphics, int bx, int by, int bw, int bh) {
-		float kx = bw / REF_W;
-		float ky = bh / REF_H;
-		// Sky, then ground — just enough contrast for the HUD schematics.
-		refRect(graphics, bx, by, kx, ky, 0, 0, REF_W, 62, 0xFF8FB8E8);
-		refRect(graphics, bx, by, kx, ky, 0, 62, REF_W, 50, 0xFF6E9BD8);
-		refRect(graphics, bx, by, kx, ky, 0, 112, REF_W, REF_H - 112, 0xFF5E7A3C);
+	private void drawBackdrop(GuiGraphicsExtractor g, int stageX, int stageY, float k) {
+		// Sky, then ground — just enough contrast for the schematics.
+		refRect(g, stageX, stageY, k, k, 0, 0, REF_W, 62, 0xFF8FB8E8);
+		refRect(g, stageX, stageY, k, k, 0, 62, REF_W, 50, 0xFF6E9BD8);
+		refRect(g, stageX, stageY, k, k, 0, 112, REF_W, REF_H - 112, 0xFF5E7A3C);
 	}
 
-	private void drawAllElements(GuiGraphicsExtractor graphics, int bx, int by, int bw, int bh) {
-		// Misc overlays first so the other elements draw on top of the tint.
-		drawElement(graphics, HudElementSetting.MISC_OVERLAYS, bx, by, bw, bh);
-		for (HudElementSetting setting : HudElementSetting.values()) {
-			if (setting != HudElementSetting.MISC_OVERLAYS) {
-				drawElement(graphics, setting, bx, by, bw, bh);
-			}
-		}
-	}
+	/**
+	 * Draws the selected element alone, magnified around its own bounding
+	 * box and anchored near its real screen position inside the stage.
+	 * Drawing every element at once turned into visual mush at this size,
+	 * so the preview focuses on one element at a time.
+	 */
+	private void drawSelectedElement(GuiGraphicsExtractor g, HudElementSetting setting,
+			int boxX, int boxY, int boxW, int boxH) {
+		float kStage = Math.min(boxW / REF_W, boxH / REF_H);
+		int stageW = Math.round(REF_W * kStage);
+		int stageH = Math.round(REF_H * kStage);
+		int stageX = boxX + (boxW - stageW) / 2;
+		int stageY = boxY + (boxH - stageH) / 2;
+		drawBackdrop(g, stageX, stageY, kStage);
 
-	private void drawElement(GuiGraphicsExtractor graphics, HudElementSetting setting,
-			int bx, int by, int bw, int bh) {
-		float kx = bw / REF_W;
-		float ky = bh / REF_H;
-		int[] bb = drawElementShapes(graphics, setting, bx, by, kx, ky);
-		if (bb == null) {
-			return;
+		int[] bb = bboxOf(setting);
+		float k = Math.min(198f / bb[2], 99f / bb[3]);
+		k = Math.max(1f, Math.min(5f, k));
+		if (setting == HudElementSetting.EXPERIENCE_LEVEL) {
+			k = Math.min(k, 2f); // its schematic is real text; huge shapes around it would look odd
 		}
-		int x1 = bx + Math.round(bb[0] * kx);
-		int y1 = by + Math.round(bb[1] * ky);
-		int x2 = bx + Math.round((bb[0] + bb[2]) * kx);
-		int y2 = by + Math.round((bb[1] + bb[3]) * ky);
+		float scale = kStage * k;
+		float cx = bb[0] + bb[2] / 2f;
+		float cy = bb[1] + bb[3] / 2f;
+		int ox = Math.round(stageX + (cx - cx * k) * kStage);
+		int oy = Math.round(stageY + (cy - cy * k) * kStage);
+
+		// Keep the magnified element inside the stage.
+		int x1 = ox + Math.round(bb[0] * scale);
+		int x2 = ox + Math.round((bb[0] + bb[2]) * scale);
+		int y1 = oy + Math.round(bb[1] * scale);
+		int y2 = oy + Math.round((bb[1] + bb[3]) * scale);
+		int m = 3;
+		if (x1 < stageX + m) {
+			ox += stageX + m - x1;
+		} else if (x2 > stageX + stageW - m) {
+			ox -= x2 - (stageX + stageW - m);
+		}
+		if (y1 < stageY + m) {
+			oy += stageY + m - y1;
+		} else if (y2 > stageY + stageH - m) {
+			oy -= y2 - (stageY + stageH - m);
+		}
+
+		drawElementShapes(g, setting, ox, oy, scale, scale);
+
+		x1 = ox + Math.round(bb[0] * scale);
+		x2 = ox + Math.round((bb[0] + bb[2]) * scale);
+		y1 = oy + Math.round(bb[1] * scale);
+		y2 = oy + Math.round((bb[1] + bb[3]) * scale);
 		if (GuiHideConfig.get().isElementMarkedHidden(setting)) {
-			fillRect(graphics, x1, y1, x2, y2, 0xB3000000);
+			fillRect(g, x1, y1, x2, y2, 0xB3000000);
 		}
-		if (setting == this.selected) {
-			drawBorder(graphics, x1 - 1, y1 - 1, (x2 - x1) + 2, (y2 - y1) + 2, 0xFFFFD54A);
-		}
+		drawBorder(g, x1 - 1, y1 - 1, (x2 - x1) + 2, (y2 - y1) + 2, 0xFFFFD54A);
+		drawBorder(g, stageX, stageY, stageW, stageH, 0xFF000000);
+	}
+
+	/** Bounding box of each element's schematic in reference coordinates. */
+	private static int[] bboxOf(HudElementSetting setting) {
+		return switch (setting) {
+			case HOTBAR -> new int[]{69, 158, 182, 22};
+			case CROSSHAIR -> new int[]{154, 84, 12, 12};
+			case HEALTH_BAR -> new int[]{70, 140, 105, 12};
+			case FOOD_BAR -> new int[]{150, 140, 103, 12};
+			case ARMOR_BAR -> new int[]{70, 128, 105, 12};
+			case AIR_BAR -> new int[]{154, 130, 100, 9};
+			case EXPERIENCE_LEVEL -> new int[]{150, 143, 20, 10};
+			case INFO_BAR -> new int[]{69, 154, 182, 3};
+			case INFO_BAR_FOREGROUND -> new int[]{105, 4, 110, 4};
+			case HELD_ITEM_TOOLTIP -> new int[]{128, 137, 66, 5};
+			case MOUNT_HEALTH -> new int[]{128, 140, 64, 12};
+			case MOB_EFFECTS -> new int[]{274, 6, 44, 28};
+			case BOSS_BAR -> new int[]{80, 8, 160, 14};
+			case SCOREBOARD -> new int[]{238, 42, 78, 46};
+			case CHAT -> new int[]{4, 146, 110, 30};
+			case PLAYER_LIST -> new int[]{94, 20, 132, 36};
+			case OVERLAY_MESSAGE -> new int[]{125, 127, 70, 5};
+			case TITLE_AND_SUBTITLE -> new int[]{115, 67, 88, 17};
+			case SUBTITLES -> new int[]{238, 116, 78, 25};
+			case DEMO_TIMER -> new int[]{137, 57, 46, 5};
+			case SPECTATOR_MENU -> new int[]{105, 156, 110, 22};
+			case SPECTATOR_TOOLTIP -> new int[]{133, 104, 54, 5};
+			case MISC_OVERLAYS -> new int[]{0, 0, 320, 180};
+		};
 	}
 
 	/** Draws one element's schematic in reference coordinates; returns its bounding box. */
