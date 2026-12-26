@@ -27,8 +27,8 @@ jobs:
       - name: prepare release assets
         run: |
           mkdir -p dist
-          cp versions/26.3/build/libs/guihide-1.1.0.jar dist/guihide-1.1.0+26.3.jar
-          cp versions/26.4.1/build/libs/guihide-1.1.0.jar dist/guihide-1.1.0+26.4.1.jar
+          cp versions/26.3/build/libs/guihide-1.2.0.jar dist/guihide-1.2.0+26.3.jar
+          cp versions/26.4.1/build/libs/guihide-1.2.0.jar dist/guihide-1.2.0+26.4.1.jar
           cd dist && sha256sum *.jar > SHA256SUMS.txt
       - name: create github release
         env:
